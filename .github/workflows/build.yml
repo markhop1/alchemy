@@ -4,6 +4,9 @@ permissions:
   contents: read
 jobs:
   build:
+    # A mod branch (mod/...) changes the game on purpose, so its ROMs cannot
+    # match rom.sha1: the mod job below builds it instead.
+    if: ${{ !startsWith(github.head_ref || github.ref_name, 'mod/') }}
     runs-on: ubuntu-24.04
     steps:
       # alchemy-gcc sits beside Alchemy and installs its compilers into it.
@@ -27,4 +30,23 @@ jobs:
       - run: make -j"$(nproc)" modern
         working-directory: alchemy
       - run: make MODERN=1 test-objects
+        working-directory: alchemy
+  mod:
+    # A mod branch: build the edition the mod is for, without comparing it with
+    # rom.sha1, and print its memory headroom (make size). No ROM is uploaded.
+    if: ${{ startsWith(github.head_ref || github.ref_name, 'mod/') }}
+    runs-on: ubuntu-24.04
+    env:
+      MOD_EDITION: tbs-es
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: alchemy
+      - uses: actions/checkout@v4
+        with:
+          repository: PascalPixel/alchemy-gcc
+          path: alchemy-gcc
+      - run: sudo apt-get update -q && sudo apt-get install -yq binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev
+      - run: make -C alchemy-gcc -j"$(nproc)" install
+      - run: make -j"$(nproc)" size SIZE_EDITION="$MOD_EDITION"
         working-directory: alchemy
