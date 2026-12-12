@@ -706,6 +706,11 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetPos(ACTOR_YOUNG_MAN_SAW_MASK, 0, 0);
     fdActorSetPos(ACTOR_INN_WORKER, 0, 0);
     fdActorSetPos(ACTOR_MASKED_MAN, 0, 0);
+    // MOD (PoC): the leader wears Alex's sprite instead of Isaac's. His
+    // portrait follows, as a speaker's portrait is looked up from his sprite.
+    // Alex has no asleep or getting-up animations, so he stays hidden in the
+    // bed until it is empty.
+    fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_ALEX);
     // Isaac lies asleep in bed; his tunic is set beside him.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ISAAC_CHILD_ANIMATION_ASLEEP);
@@ -769,6 +774,8 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 557, 679);
     fdTilesetAnimationPause(ISAACS_BED_GETTING_UP_ANIMATION);
     fdTilesetAnimationResume(ISAACS_BED_EMPTY_ANIMATION);
+    // MOD (PoC): out of bed, Alex appears, standing.
+    fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 555, 680);
     fdScriptWait(30);
     fdActorFaceDirection(ACTOR_DORA, FACING_NORTH_NORTHEAST, 0);
@@ -777,6 +784,16 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 543, 674);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 40);
+#ifdef MsgModAlexReady
+    // MOD (PoC): Alex speaks a line of his own, with his portrait, then the
+    // script goes back to Dora's next message. Only a catalog that has the
+    // message (es.po) defines its name in text/msg_ids.h, so the other
+    // editions build without the line.
+    fdScriptSetMessageId(MsgModAlexReady);
+    fdScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | ACTOR_PARTY_LEADER, 0, 20);
+    fdScriptSetMessageId(firstMsg + 4);
+#endif
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
     // "Isaac! You forgot something!"
@@ -794,7 +811,8 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorGet(ACTOR_DORA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
-    fdActorAddSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
+    // MOD (PoC): no tunic layer: its pictures are drawn to fit Isaac's child
+    // sprite, not Alex's. The flag is still set, for the rest of the story.
     gmFlagSet(FLAG_ISAAC_WEARS_TUNIC);
     slSoundPlay(SE_RECOVERY);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_WHITE);

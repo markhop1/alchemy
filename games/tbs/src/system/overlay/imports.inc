@@ -90,6 +90,7 @@
 	stub fdActorSetBlendMode
 	stub fdMapGridSetScreenShake
 	stub fdMapGridWaitForShakeToSettle
+	stub fdActorSetFirstSpriteAnimation
 	stub fdActorSystemSuspendProjectionAndShowSprites
 	stub fdActorSystemResumeProjectionAndHideLayers
 	stub fdActorAddSpriteAnimation

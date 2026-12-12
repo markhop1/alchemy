@@ -66,7 +66,7 @@ StubsField:
 	export_stub fdActorSetBlendMode
 	export_stub fdMapGridSetScreenShake
 	export_stub fdMapGridWaitForShakeToSettle
-	unnamed_stub fdActorSetFirstSpriteAnimation
+	export_stub fdActorSetFirstSpriteAnimation
 	export_stub fdActorSystemSuspendProjectionAndShowSprites
 	export_stub fdActorSystemResumeProjectionAndHideLayers
 	unnamed_stub fdActorSetSpriteScale
